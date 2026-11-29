@@ -1,0 +1,14 @@
+{
+  "name": "voicetype",
+  "description": "Voice dictation for Claude Code: local or OpenRouter speech-to-text, a recording indicator in the prompt footer and live transcript above the prompt",
+  "version": "0.2.0",
+  "author": {
+    "name": "Akicou",
+    "url": "https://github.com/Akicou"
+  },
+  "homepage": "https://github.com/Akicou/voicetype",
+  "repository": "https://github.com/Akicou/voicetype",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "keywords": ["speech-to-text", "stt", "voice", "dictation", "moonshine", "openrouter", "grok", "accessibility"]
+}

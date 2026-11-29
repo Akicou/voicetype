@@ -1,0 +1,21 @@
+{
+  "name": "voicetype",
+  "description": "Voice dictation for Claude Code",
+  "owner": {
+    "name": "Akicou",
+    "url": "https://github.com/Akicou"
+  },
+  "plugins": [
+    {
+      "name": "voicetype",
+      "source": "./",
+      "description": "Voice dictation for Claude Code: local Moonshine/Whisper or OpenRouter speech-to-text, a recording indicator in the prompt footer and a live transcript above the prompt.",
+      "version": "0.2.0",
+      "author": { "name": "Akicou", "url": "https://github.com/Akicou" },
+      "homepage": "https://github.com/Akicou/voicetype",
+      "repository": "https://github.com/Akicou/voicetype",
+      "license": "MIT",
+      "keywords": ["speech-to-text", "stt", "voice", "dictation", "moonshine", "openrouter", "accessibility"]
+    }
+  ]
+}
