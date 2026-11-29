@@ -20,6 +20,8 @@ from .config import Config, is_wayland
 from .sounds import play_sound
 from .window import WindowInfo, restore_focus
 
+SUBMIT_DELAY_SECONDS = 0.3
+
 # Global keyboard controller
 _keyboard: Optional[Controller] = None
 _injection_capable: Optional[bool] = None
@@ -194,6 +196,11 @@ def _output_via_injection(
         # Type the text
         kb = get_keyboard()
         kb.type(text)
+        if config.auto_submit:
+            # A gap keeps Claude Code from reading text+Enter as one paste (Enter -> newline).
+            time.sleep(SUBMIT_DELAY_SECONDS)
+            kb.press(Key.enter)
+            kb.release(Key.enter)
 
         if config.sound_effects:
             play_sound("complete")

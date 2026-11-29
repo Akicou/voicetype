@@ -17,6 +17,30 @@ except ImportError:
     pass
 
 
+def split_segments(
+    audio: np.ndarray,
+    sample_rate: int,
+    max_seconds: float = 30.0,
+    search_seconds: float = 5.0,
+    min_seconds: float = 0.2,
+) -> list[np.ndarray]:
+    """Cut audio into pieces Moonshine accepts (it rejects >64s), at the quietest
+    100ms frame in the last search_seconds before each max_seconds boundary."""
+    max_len = int(max_seconds * sample_rate)
+    search = int(search_seconds * sample_rate)
+    frame = sample_rate // 10
+    segments = []
+    start = 0
+    while len(audio) - start > max_len:
+        window = audio[start + max_len - search : start + max_len]
+        energy = np.square(window[: len(window) // frame * frame]).reshape(-1, frame).mean(axis=1)
+        cut = start + max_len - search + int(np.argmin(energy)) * frame + frame // 2
+        segments.append(audio[start:cut])
+        start = cut
+    segments.append(audio[start:])
+    return [s for s in segments if len(s) >= min_seconds * sample_rate]
+
+
 class MoonshineEngine:
     """Moonshine speech-to-text engine.
 
@@ -86,16 +110,14 @@ class MoonshineEngine:
             if max_val > 1.0:
                 audio = audio / max_val
 
-            # Use the transcribe function from moonshine_onnx
-            result = _transcribe_fn(audio, model=self._model)
-
-            # Result is a list of strings (batch results)
-            if isinstance(result, list) and len(result) > 0:
-                return result[0].strip()
-            elif isinstance(result, str):
-                return result.strip()
-
-            return ""
+            texts = []
+            for segment in split_segments(audio, sample_rate):
+                result = _transcribe_fn(segment, model=self._model)
+                if isinstance(result, list) and result:
+                    texts.append(result[0].strip())
+                elif isinstance(result, str):
+                    texts.append(result.strip())
+            return " ".join(t for t in texts if t)
 
         except Exception:
             self._logger.exception("Transcription failed")

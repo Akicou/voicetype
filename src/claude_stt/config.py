@@ -45,6 +45,7 @@ class Config:
 
     # Output settings
     output_mode: Literal["injection", "clipboard", "auto"] = "auto"
+    auto_submit: bool = False  # press Enter after typing (injection only)
 
     # Feedback settings
     sound_effects: bool = True
@@ -104,6 +105,7 @@ class Config:
                 ),
                 audio_device=stt_config.get("audio_device", cls.audio_device),
                 output_mode=stt_config.get("output_mode", cls.output_mode),
+                auto_submit=stt_config.get("auto_submit", cls.auto_submit),
                 sound_effects=stt_config.get("sound_effects", cls.sound_effects),
             )
             config = config.validate()
@@ -142,6 +144,7 @@ class Config:
                 "max_recording_seconds": self.max_recording_seconds,
                 "audio_device": self.audio_device,
                 "output_mode": self.output_mode,
+                "auto_submit": self.auto_submit,
                 "sound_effects": self.sound_effects,
             }
         }
@@ -214,6 +217,9 @@ class Config:
                 )
             else:
                 self.sound_effects = bool(self.sound_effects)
+
+        if not isinstance(self.auto_submit, bool):
+            self.auto_submit = str(self.auto_submit).strip().lower() in ("1", "true", "yes", "on")
 
         try:
             self.max_recording_seconds = int(self.max_recording_seconds)

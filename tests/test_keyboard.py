@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from claude_stt.config import Config
 from claude_stt import keyboard
@@ -30,6 +31,20 @@ class KeyboardOutputTests(unittest.TestCase):
             keyboard._output_via_clipboard = original_clipboard
             keyboard._injection_checked_at = original_checked
             keyboard._injection_capable = original_capable
+
+    @unittest.skipIf(keyboard.Key is None, "pynput unavailable")
+    def test_auto_submit_presses_enter_after_typing(self):
+        calls = []
+        fake_kb = mock.Mock()
+        fake_kb.type.side_effect = lambda text: calls.append(("type", text))
+        fake_kb.press.side_effect = lambda key: calls.append(("press", key))
+        with mock.patch.object(keyboard, "_PYNPUT_AVAILABLE", True),                 mock.patch.object(keyboard, "is_wayland", return_value=False),                 mock.patch.object(keyboard, "get_keyboard", return_value=fake_kb),                 mock.patch.object(keyboard.time, "sleep"):
+            config = Config(output_mode="injection", auto_submit=True, sound_effects=False)
+            self.assertTrue(keyboard.output_text("hi", config=config))
+            config.auto_submit = False
+            self.assertTrue(keyboard.output_text("again", config=config))
+
+        self.assertEqual(calls, [("type", "hi"), ("press", keyboard.Key.enter), ("type", "again")])
 
 
 if __name__ == "__main__":

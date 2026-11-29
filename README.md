@@ -87,6 +87,7 @@ Run `/voicetype:config`, or edit `~/.claude/plugins/claude-stt/config.toml` and 
 | `openrouter_model` | Any OpenRouter STT model ID | `x-ai/grok-stt-2.0` |
 | `audio_device` | Device name or index; omit for the system default | system default |
 | `output_mode` | `auto`, `injection`, `clipboard` | `auto` |
+| `auto_submit` | `true`, `false`; press Enter after typing so the message sends (needs injection output) | `false` |
 | `sound_effects` | `true`, `false` | `true` |
 | `max_recording_seconds` | 1-600 | `300` |
 
