@@ -1,6 +1,7 @@
 import queue
 import time
 import unittest
+from unittest import mock
 
 try:
     from pynput import keyboard
@@ -30,6 +31,24 @@ class HotkeyListenerTests(unittest.TestCase):
 
     def _next_event(self, events: "queue.Queue[str]", timeout: float = 0.5) -> str:
         return events.get(timeout=timeout)
+
+    def test_windows_ctrl_letter_matches_by_virtual_key(self):
+        events: "queue.Queue[str]" = queue.Queue()
+        with mock.patch("claude_stt.hotkey.platform.system", return_value="Windows"):
+            listener = HotkeyListener(
+                hotkey="ctrl+alt+a",
+                mode="toggle",
+                on_start=lambda: events.put("start"),
+                on_stop=lambda: events.put("stop"),
+            )
+            listener._on_press(keyboard.Key.ctrl_l)
+            listener._on_press(keyboard.Key.alt_l)
+            # What Windows sends for 'a' while ctrl is held: a control char, or no char.
+            listener._on_press(keyboard.KeyCode(vk=0x41, char=""))
+            self.assertEqual(self._next_event(events), "start")
+            listener._on_release(keyboard.KeyCode(vk=0x41, char=None))
+            listener._on_press(keyboard.KeyCode(vk=0x41, char=None))
+            self.assertEqual(self._next_event(events), "stop")
 
     def test_toggle_mode_debounces_hotkey_repeat(self):
         events: "queue.Queue[str]" = queue.Queue()

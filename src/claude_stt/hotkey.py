@@ -164,6 +164,14 @@ class HotkeyListener:
 
     def _normalize_key(self, key) -> Optional[object]:
         """Normalize a key to a comparable form."""
+        vk = getattr(key, "vk", None)
+        if platform.system() == "Windows" and vk is not None and (
+            0x30 <= vk <= 0x39 or 0x41 <= vk <= 0x5A
+        ):
+            # With ctrl held Windows reports 'a' as '\x01', and ctrl+alt (AltGr) can
+            # drop the char entirely; the virtual-key code is the same either way.
+            return keyboard.KeyCode.from_char(chr(vk).lower())
+
         if hasattr(key, "char") and key.char:
             if key.char == " ":
                 return keyboard.Key.space
